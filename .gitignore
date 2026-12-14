@@ -1,0 +1,12 @@
+# LineageOS device tree — build artifacts
+*.zip
+*.img
+*.img.gz
+out/
+prebuilt/kernel
+prebuilt/*.bin
+
+# Editor / OS noise
+.DS_Store
+*~
+*.swp

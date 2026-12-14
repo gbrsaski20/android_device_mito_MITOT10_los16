@@ -1,0 +1,40 @@
+#
+# WARNING: UNTESTED WORK IN PROGRESS - see README.md
+#
+
+# Inherit device configuration
+$(call inherit-product, device/mito/MITOT10/device.mk)
+
+# Screen: 8" 1280x800
+TARGET_SCREEN_HEIGHT := 800
+TARGET_SCREEN_WIDTH := 1280
+
+# Dalvik heap for a 1 GB device
+$(call inherit-product, frameworks/native/build/phone-xhdpi-1024-dalvik-heap.mk)
+
+# Inherit common LineageOS phone configuration
+$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+
+$(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
+
+# Initial shipping API level (device shipped Android 4.4.2, API 19;
+# PRODUCT_SHIPPING_API_LEVEL is set to 21 in BoardConfig.mk because MTK
+# Lollipop-era bootloaders are what the custom ROMs here target).
+$(call inherit-product, $(SRC_TARGET_DIR)/product/product_launched_with_l.mk)
+
+# Boot animation at half resolution saves RAM on a 1 GB device
+TARGET_BOOTANIMATION_HALF_RES := true
+
+# Device identifier. Must come after all inclusions.
+PRODUCT_NAME := lineage_MITOT10
+PRODUCT_DEVICE := MITOT10
+PRODUCT_BRAND := MITO
+PRODUCT_MODEL := MITO T10
+PRODUCT_MANUFACTURER := MITO
+
+PRODUCT_BUILD_PROP_OVERRIDES += \
+    PRODUCT_NAME=MITOT10 \
+    TARGET_DEVICE=MITOT10
+
+TARGET_VENDOR_PRODUCT_NAME := MITOT10
+TARGET_VENDOR_DEVICE_NAME := MITOT10

@@ -1,0 +1,25 @@
+# Android fstab for MITO T10 (MT6582 / mr900), LineageOS 16.0
+# WARNING: UNTESTED WORK IN PROGRESS - see README.md
+#
+# Partition layout verified from MT6582_Android_scatter.txt (stock firmware
+# 20141118) and /proc/dumchar_info on a live device:
+#   p1=ebr1  p2=protect_f  p3=protect_s  p4=sec_ro
+#   p5=android(system)  p6=cache  p7=usrdata  p8=fat(internal sdcard)
+#
+# The stock ROM used the MTK `emmc@android` by-name aliases. Both forms work
+# as long as the kernel exposes them; mmcblk0pN is used here because it was
+# verified on the device with TWRP.
+
+#<src>                                  <mnt_point>   <type>  <mnt_flags and options>                                      <fs_mgr_flags>
+/dev/block/mmcblk0p5                    /system       ext4    ro,barrier=1                                                 wait
+/dev/block/mmcblk0p7                    /data         ext4    noatime,nosuid,nodev,noauto_da_alloc,discard                 wait,check
+/dev/block/mmcblk0p6                    /cache        ext4    noatime,nosuid,nodev,noauto_da_alloc,discard                 wait,check
+/dev/block/mmcblk0p2                    /protect_f    ext4    noatime,nosuid,nodev,noauto_da_alloc,commit=1,nodelalloc     wait,check
+/dev/block/mmcblk0p3                    /protect_s    ext4    noatime,nosuid,nodev,noauto_da_alloc,commit=1,nodelalloc     wait,check
+
+# External microSD and USB
+/devices/platform/mtk-msdc.1/mmc_host*  auto          auto    defaults                                                     voldmanaged=sdcard1:auto,noemulatedsd
+/devices/platform/mt_usb*               auto          auto    defaults                                                     voldmanaged=usb:auto
+
+# zram swap for a 1 GB device
+/dev/block/zram0                        none          swap    defaults                                                     zramsize=268435456,zramstreams=2

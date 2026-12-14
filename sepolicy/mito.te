@@ -1,0 +1,24 @@
+# Minimal sepolicy addition for MITO T10 (MT6582)
+#
+# WARNING: UNTESTED WORK IN PROGRESS.
+#
+# The vendor blobs shipped by MTK for this hardware run under their own
+# domains. A reference set of 47 MT6582 .te files exists in the LG Magna
+# (my90ds) device tree; these are the subset that matter for boot.
+#
+# Add rules here only when a specific denial has been observed in dmesg or
+# logcat. Do not copy a whole policy dump blind — Pie's `neverallow` rules
+# will fail the build if you do.
+
+# MTK nvram / radio daemons run from /system/bin
+type mtk_nvram, domain;
+type mtk_nvram_exec, exec_type, file_type, vendor_file_type;
+
+init_daemon_domain(mtk_nvram)
+
+# Radio interface binaries that MTK ships as prebuilts
+type mtk_rild, domain;
+type mtk_rild_exec, exec_type, file_type, vendor_file_type;
+
+init_daemon_domain(mtk_rild)
+allow mtk_rild mtk_nvram:file { read open getattr map };
