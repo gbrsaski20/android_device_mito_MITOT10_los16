@@ -33,12 +33,21 @@ TARGET_CPU_SMP := true
 #   android  0x3d80000  0x40000000 (stock 1024 MiB)
 #   cache    0x43d80000 0x20000000 (512 MiB)
 #   usrdata  0x63d80000 0x127e5bc00
-# If you repartition (see docs/PARTITIONS.md), update system/userdata here.
+# Partition sizes, taken from MT6582_Android_scatter_MITO_T10_1920M_system.txt
+# (the "1920M system" repartition layout this device actually runs):
+#   ANDROID  0x78000000 = 2013265920 = 1920 MiB
+#   CACHE    0x07e00000 =  132120576 =  126 MiB
+#   USRDATA  0x40000000 = 1073741824 = 1024 MiB
+#
+# These were previously 1024 MiB / 512 MiB / 4734 MiB, which matched no
+# layout this device has: a system image built for 1024 MiB fits the real
+# 1920 MiB partition fine, but a cache image built for 512 MiB is larger than
+# the real 126 MiB partition and userdata would have been sized 4.6x too big.
 BOARD_BOOTIMAGE_PARTITION_SIZE := 6291456
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 6291456
-BOARD_SYSTEMIMAGE_PARTITION_SIZE := 1073741824
-BOARD_USERDATAIMAGE_PARTITION_SIZE := 4964334592
-BOARD_CACHEIMAGE_PARTITION_SIZE := 536870912
+BOARD_SYSTEMIMAGE_PARTITION_SIZE := 2013265920
+BOARD_USERDATAIMAGE_PARTITION_SIZE := 1073741824
+BOARD_CACHEIMAGE_PARTITION_SIZE := 132120576
 BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_FLASH_BLOCK_SIZE := 131072
 

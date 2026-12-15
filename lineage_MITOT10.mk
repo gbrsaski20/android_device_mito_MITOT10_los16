@@ -17,8 +17,13 @@ TARGET_SCREEN_WIDTH := 1280
 # Dalvik heap for a 1 GB device
 $(call inherit-product, frameworks/native/build/phone-xhdpi-1024-dalvik-heap.mk)
 
-# Inherit common LineageOS phone configuration
-$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+# Inherit common LineageOS phone configuration.
+#
+# common_full_phone pulls in the full app set plus LiveDisplay, AOD and other
+# extras. This device has a 1920 MiB system partition and 1 GB of RAM, so use
+# the lean variant instead; common_full_phone overflows the image on a first
+# build. Switch back only after measuring the actual system image size.
+$(call inherit-product, vendor/lineage/config/common.mk)
 
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
