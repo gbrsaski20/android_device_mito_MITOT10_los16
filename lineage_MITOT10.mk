@@ -5,6 +5,11 @@
 # Inherit device configuration
 $(call inherit-product, device/mito/MITOT10/device.mk)
 
+# Vendor blobs, extracted from the device's own stock firmware. Without this
+# the ROM builds but has no gralloc, no hwcomposer, no camera, no audio and
+# no radio — it would boot to a black screen.
+$(call inherit-product, vendor/mito/MITOT10/mito-vendor.mk)
+
 # Screen: 8" 1280x800
 TARGET_SCREEN_HEIGHT := 800
 TARGET_SCREEN_WIDTH := 1280
