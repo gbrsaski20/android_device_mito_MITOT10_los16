@@ -153,14 +153,32 @@ PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
     ro.zygote=zygote32 \
     camera.disable_zsl_mode=1
 
-PRODUCT_PROPERTY_OVERRIDES += \
-    dalvik.vm.dex2oat-filter=speed \
-    dalvik.vm.dex2oat-swap=false
+# dex2oat deliberately left unset. Android Go wants the default, and
+# go_defaults_common.mk above sets pm.dexopt.shared=quicken plus a
+# speed-profile system server compiler filter. Forcing
+# dalvik.vm.dex2oat-filter=speed here would override that and grow both the
+# image and the dex cache, which is the opposite of the goal on 1920 MiB.
 
-# Low-RAM / Android Go profile for a 1 GB device
-PRODUCT_PROPERTY_OVERRIDES += \
-    ro.config.low_ram=true \
-    ro.lmk.use_minfree_levels=true
+# Android Go profile.
+#
+# Inherit AOSP's own Go defaults rather than hand-rolling the props. The
+# hand-rolled version that was here only set ro.config.low_ram, which turns
+# off some animations and enables the low-RAM recents, but leaves the
+# lowmemorykiller and the dexopt strategy at full-Android values — the two
+# things that actually decide whether a 1 GB device survives.
+#
+# go_defaults_common.mk adds:
+#   ro.lmk.critical_upgrade / upgrade_pressure / downgrade_pressure
+#   pm.dexopt.downgrade_after_inactive_days=10
+#   pm.dexopt.shared=quicken
+#   PRODUCT_SYSTEM_SERVER_COMPILER_FILTER := speed-profile
+#   dalvik.vm.heapgrowthlimit=128m, dalvik.vm.heapsize=256m
+#   PRODUCT_MINIMIZE_JAVA_DEBUG_INFO (smaller image)
+#
+# This is the same recipe Google ships on Go devices, and it is present in
+# LineageOS 16.0 at build/target/product/go_defaults_common.mk — no extra
+# repo needed.
+$(call inherit-product, build/target/product/go_defaults_common.mk)
 
 PRODUCT_AAPT_CONFIG := normal
 PRODUCT_AAPT_PREF_CONFIG := mdpi
